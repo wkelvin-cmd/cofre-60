@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Cofre 60 · 60 Minutos Escape Game</title>
+<style>
+  :root{
+    --bg:#0d0d0d; --bg2:#171717; --card:#1e1e1e; --line:#2e2e2e;
+    --red:#c8102e; --red2:#e01b3c; --redDark:#7d0a1d;
+    --txt:#f5f5f5; --mut:#a3a3a3; --ok:#22a559; --warn:#e6a817;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow-x:hidden;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
+  body{background:radial-gradient(120% 60% at 50% 0%,#3a0610 0%,var(--bg) 60%) fixed}
+  .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex;animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:34px;line-height:1.05;margin:8px 0 10px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase}
+  h1 em{font-style:normal;color:var(--red2)}
+  h2{font-size:22px;margin:0 0 6px;font-weight:800}
+  p{margin:0 0 12px;line-height:1.45;color:#d9d9d9}
+  .mut{color:var(--mut);font-size:14px}
+  .logo{width:88px;height:auto;display:block}
+  .center{text-align:center;align-items:center}
+  .grow{flex:1}
+  .btn{appearance:none;border:0;border-radius:14px;padding:17px 18px;font-size:17px;font-weight:800;
+    width:100%;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 6px 0 var(--redDark);
+    transition:transform .08s, box-shadow .08s;letter-spacing:.2px}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--redDark)}
+  .btn:disabled{background:#4a4a4a;box-shadow:0 6px 0 #2a2a2a;color:#9a9a9a}
+  .btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--txt)}
+  .btn.wa{background:#1f9d55;box-shadow:0 6px 0 #11653a}
+  .stack>*+*{margin-top:12px}
+  .pill{display:inline-flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;font-size:13px;color:var(--mut)}
+  .feat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+  .feat b{display:block;margin-bottom:2px}
+  .feat .ic{font-size:22px;line-height:1}
+  /* form */
+  label.f{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+  .in{width:100%;background:var(--bg2);border:2px solid var(--line);color:var(--txt);border-radius:12px;
+    padding:15px 14px;font-size:17px;outline:none}
+  .in:focus{border-color:var(--red2)}
+  .in.err{border-color:#ff5a6e}
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .row2>div{min-width:0}
+  .in{min-width:0;max-width:100%}
+  .chk span{min-width:0;overflow-wrap:anywhere}
+  @media (max-width:350px){ .row2{grid-template-columns:1fr} .app{padding-left:14px;padding-right:14px} h2{font-size:20px} }
+  .btn.loading{opacity:.7;pointer-events:none}
+  .chk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);
+    border-radius:12px;padding:13px;font-size:14px;line-height:1.4;cursor:pointer}
+  .chk input{width:22px;height:22px;accent-color:var(--red);flex:0 0 auto;margin:1px 0 0}
+  .chk.err{border-color:#ff5a6e}
+  .err-msg{color:#ff8595;font-size:13px;margin-top:6px;min-height:0}
+  a{color:#ff8a9b}
+  /* game header */
+  .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .locks{display:flex;gap:8px}
+  .lk{width:34px;height:34px;border-radius:10px;background:var(--bg2);border:2px solid var(--line);display:grid;place-items:center;font-size:17px}
+  .lk.cur{border-color:var(--red2);box-shadow:0 0 0 3px rgba(224,27,60,.25)}
+  .lk.done{background:var(--ok);border-color:var(--ok)}
+  .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;background:var(--bg2);border:1px solid var(--line);padding:6px 12px;border-radius:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .tag{font-size:12px;font-weight:800;color:var(--red2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+  .stage{display:flex;flex-direction:column;flex:1}
+  .hintbox{margin-top:12px;background:#2a2410;border:1px solid #5a4a12;color:#ffe08a;border-radius:12px;padding:12px;font-size:14px;display:none}
+  .hintbox.on{display:block}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .actions .btn{padding:14px}
+  .btn.small{font-size:15px;padding:13px;width:auto;flex:1}
+  /* puzzles */
+  .cipher{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+  .cipher span{width:38px;height:46px;display:grid;place-items:center;background:#111;border:2px solid var(--line);border-radius:8px;font-size:22px;font-weight:900;font-family:ui-monospace,Menlo,monospace}
+  .alpha{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:2.4px;color:var(--mut);text-align:center;word-break:break-all;margin-top:8px}
+  .clue{text-align:center;margin-top:8px;font-size:15px}
+  .seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+  .seq span{min-width:44px;padding:12px 6px;text-align:center;background:#111;border:2px solid var(--line);border-radius:10px;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+  .seq span.q{border-color:var(--red2);color:var(--red2)}
+  .eqs{margin:12px 0;display:grid;gap:8px}
+  .eq{display:flex;justify-content:center;align-items:center;gap:8px;font-size:26px;background:#111;border-radius:12px;padding:10px;font-weight:900}
+  .eq.q{border:2px solid var(--red2)}
+  .ansbar{display:flex;gap:10px;margin-top:14px}
+  .ansbar .in{text-transform:uppercase;font-weight:800;letter-spacing:2px;text-align:center}
+  .ansbar .btn{width:auto;padding:0 20px}
+  .shake{animation:sh .35s}
+  @keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  /* codebreaker */
+  .cb-rows{display:grid;gap:6px;margin:10px 0}
+  .cb-row{display:flex;gap:6px;justify-content:center}
+  .cb-cell{width:52px;height:52px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:24px;font-weight:900;background:#111}
+  .cb-cell.g{background:var(--ok);border-color:var(--ok)}
+  .cb-cell.y{background:var(--warn);border-color:var(--warn);color:#111}
+  .cb-cell.x{background:#3a3a3a;border-color:#3a3a3a;color:#888}
+  .cb-cell.cur{border-color:#777}
+  .legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--mut);flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+  .key{appearance:none;border:0;border-radius:10px;padding:14px 0;font-size:20px;font-weight:800;background:#2b2b2b;color:#fff;cursor:pointer}
+  .key:active{background:#3b3b3b}
+  .key.wide{grid-column:span 2;font-size:15px}
+  .key.go{background:var(--red)}
+  .key.used{opacity:.35}
+  /* arrows */
+  .arrows{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,76px);gap:8px;justify-content:center;margin:14px 0}
+  .arw{appearance:none;border:2px solid var(--line);background:#111;color:#fff;border-radius:16px;font-size:32px;cursor:pointer;transition:background .12s,transform .12s}
+  .arw.lit{background:var(--red);border-color:var(--red2);transform:scale(1.06)}
+  .arw:disabled{opacity:.55}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:#333}
+  .dots i.on{background:var(--red2)}
+  /* overlays */
+  .flash{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.75);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .flash.on{opacity:1}
+  .flash div{font-size:28px;font-weight:900;text-align:center;padding:24px}
+  .flash .big{font-size:64px;display:block;margin-bottom:6px}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+  .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+  .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--mut)}
+  .prize{display:inline-flex;align-items:baseline;gap:8px;background:var(--red);color:#fff;border-radius:16px;padding:10px 20px;font-weight:900;transform:rotate(-3deg);box-shadow:0 8px 0 var(--redDark);margin:14px 0 6px}
+  .prize b{font-size:46px;line-height:1}
+  .prize span{font-size:20px}
+  .telbig{font-size:30px;font-weight:900;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px 10px;margin:16px 0;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .bubble{background:#0b3d2e;border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;text-align:left;color:#e9f7ef;margin-top:8px}
+  .lbl{font-size:12px;color:var(--mut);text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .note{font-size:12.5px;color:var(--mut);text-align:center}
+  .linkbtn{background:none;border:0;color:#ff8a9b;text-decoration:underline;font-size:14px;cursor:pointer;padding:6px}
+  .who{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
+  .who button{background:none;border:0;color:#ff8a9b;text-decoration:underline;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1. ABERTURA -->
+  <section class="screen on center" id="s-intro">
+    <img class="logo" src="__LOGO__" alt="60 Minutos Escape Game">
+    <div class="grow" style="display:flex;flex-direction:column;justify-content:center;width:100%">
+      <span class="pill" style="align-self:center">🔒 Missão relâmpago</span>
+      <h1>Cofre <em>60</em></h1>
+      <p>3 cadeados entre você e o cofre.<br><b>A cada partida, um cofre novo.</b> Quanto tempo você leva?</p>
+      <div class="stack" style="margin-top:14px">
+        <div class="feat"><span class="ic">🎟️</span><div><b>Abriu o cofre, ganhou 10%</b><span class="mut">Quem abre os 3 cadeados recebe um voucher de desconto no WhatsApp.</span></div></div>
+        <div class="feat"><span class="ic">🧩</span><div><b>Enigmas que mudam sempre</b><span class="mut">Cifras, sequências, códigos e memória. Nunca o mesmo cofre duas vezes.</span></div></div>
+        <div class="feat"><span class="ic">⏱️</span><div><b>Cronômetro ligado</b><span class="mut">Cada dica soma 15 segundos. Pedir dica não é vergonha. É estratégia.</span></div></div>
+      </div>
+    </div>
+    <div style="width:100%" class="stack">
+      <button class="btn" id="b-start">Quero jogar</button>
+      <div class="who" id="who" hidden></div>
+    </div>
+  </section>
+
+  <!-- 2. CADASTRO -->
+  <section class="screen" id="s-form">
+    <div class="tag">Antes de abrir o cofre</div>
+    <h2>Quem é o aventureiro?</h2>
+    <p class="mut">Leva 10 segundos. Seu celular pode preencher sozinho.</p>
+    <form id="f" novalidate autocomplete="on" class="stack" style="margin-top:6px">
+      <div class="row2">
+        <div><label class="f" for="fn">Nome</label>
+          <input class="in" id="fn" size="1" name="given-name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></div>
+        <div><label class="f" for="ln">Sobrenome</label>
+          <input class="in" id="ln" size="1" name="family-name" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></div>
+      </div>
+      <div>
+        <label class="f" for="tel">WhatsApp com DDD</label>
+        <input class="in" id="tel" size="1" name="tel-national" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(61) 99999-9999" enterkeyhint="done" required>
+        <div class="err-msg" id="e-tel"></div>
+      </div>
+      <label class="chk" id="c-wa"><input type="checkbox" id="optin">
+        <span><b>Quero receber no meu WhatsApp o voucher de desconto e também novidades, ofertas e convites do 60 Minutos.</b> Para sair, é só responder SAIR a qualquer momento.</span></label>
+      <label class="chk" id="c-age"><input type="checkbox" id="age">
+        <span>Tenho <b>12 anos ou mais</b>. Se tenho menos, estou cadastrando o WhatsApp do meu responsável, com autorização dele.</span></label>
+      <div class="err-msg" id="e-form"></div>
+      <p class="mut" style="font-size:12.5px;margin:0"><b>Para jogar, é preciso aceitar receber mensagens no WhatsApp.</b> É por lá que o seu voucher chega. Usamos seus dados só para isso. <a href="#" id="l-priv" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+      <button class="btn" type="submit" id="b-submit">Abrir o cofre</button>
+    </form>
+  </section>
+
+  <!-- 2B. PRÊMIO -->
+  <section class="screen center" id="s-prize">
+    <img class="logo" src="__LOGO__" alt="60 Minutos Escape Game" style="width:70px">
+    <div class="grow" style="display:flex;flex-direction:column;justify-content:center;width:100%;align-items:center">
+      <div class="prize"><b>10%</b><span>OFF</span></div>
+      <h1 style="font-size:28px;margin-top:18px">Tem um desconto<br>dentro do cofre</h1>
+      <p>Abra os 3 cadeados e ganhe <b>10% de desconto</b> em uma missão do 60 Minutos.</p>
+      <div class="stack" style="width:100%;margin-top:8px">
+        <div class="feat"><span class="ic">📲</span><div><b>O voucher vai para o seu WhatsApp</b><span class="mut" id="prize-tel"></span></div></div>
+        <div class="feat"><span class="ic">🛎️</span><div><b>Mostre na recepção</b><span class="mut">É só apresentar a mensagem do voucher na recepção da unidade.</span></div></div>
+      </div>
+    </div>
+    <button class="btn" id="b-go" style="margin-top:16px">Começar a missão</button>
+  </section>
+
+  <!-- 3. JOGO -->
+  <section class="screen" id="s-game">
+    <div class="hud">
+      <div class="locks" id="locks"></div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+    <div class="stage">
+      <div class="card" id="pz"></div>
+      <div class="hintbox" id="hint"></div>
+      <div class="grow"></div>
+      <div class="actions">
+        <button class="btn ghost small" id="b-hint">💡 Dica (+15s)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. RESULTADO -->
+  <section class="screen center" id="s-end">
+    <img class="logo" src="__LOGO__" alt="60 Minutos Escape Game" style="width:70px">
+    <div style="font-size:64px;margin-top:10px">🔓</div>
+    <h1 style="font-size:30px">Cofre aberto!</h1>
+    <p id="end-msg"></p>
+    <div class="stat" style="width:100%">
+      <div><b id="r-time">00:00</b><span>seu tempo</span></div>
+      <div><b id="r-hints">0</b><span>dicas</span></div>
+      <div><b id="r-best">--:--</b><span>seu recorde</span></div>
+    </div>
+    <p class="mut" id="r-seed"></p>
+    <div class="grow"></div>
+    <div class="stack" style="width:100%">
+      <button class="btn wa" id="b-voucher">🎟️ Receber meu voucher de 10% no WhatsApp</button>
+      <div class="note" id="v-note">Um voucher por número de WhatsApp.</div>
+    </div>
+  </section>
+
+  <!-- 5. CONFIRMAR NÚMERO -->
+  <section class="screen" id="s-confirm">
+    <div class="tag">Último passo</div>
+    <h2>Este é o seu WhatsApp?</h2>
+    <p class="mut">O voucher de 10% vai para este número. Confira antes de enviar.</p>
+    <div class="telbig" id="c-tel"></div>
+    <div id="c-edit" hidden style="margin:16px 0">
+      <label class="f" for="tel2">WhatsApp com DDD</label>
+      <input class="in" id="tel2" size="1" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(61) 99999-9999" enterkeyhint="done">
+      <div class="err-msg" id="e-tel2"></div>
+    </div>
+    <div class="grow"></div>
+    <div class="stack">
+      <button class="btn wa" id="b-confirm">Sim, enviar para este número</button>
+      <button class="btn ghost" id="b-fix">Corrigir número</button>
+    </div>
+  </section>
+
+  <!-- 6. VOUCHER ENVIADO -->
+  <section class="screen center" id="s-sent">
+    <div style="font-size:60px">✅</div>
+    <h1 style="font-size:28px">Voucher enviado!</h1>
+    <p id="sent-msg"></p>
+    <div style="width:100%;margin-top:6px">
+      <div class="lbl">Prévia da mensagem</div>
+      <div class="bubble" id="sent-preview"></div>
+    </div>
+    <p class="note" style="margin-top:10px">Não chegou em alguns minutos? <button class="linkbtn" id="b-resend">Reenviar</button> · <button class="linkbtn" id="b-wrong">Número errado</button></p>
+    <div class="grow"></div>
+    <div class="stack" style="width:100%">
+      <button class="btn ghost" id="b-again">Abrir outro cofre</button>
+      <a class="btn ghost" id="b-share" style="display:block;text-decoration:none" target="_blank" rel="noopener">Desafiar amigos no WhatsApp</a>
+    </div>
+  </section>
+</div>
+
+<div class="flash" id="flash"><div></div></div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const CONFIG = {
+  supabaseUrl: "https://edigkrrvaukjuvxfmiml.supabase.co",
+  supabaseKey: "sb_publishable_Y-5Y2MAEm-DnvQ6k7bs_IQ_bBnN0P_l", // chave pública (publishable): pode ficar no site
+  politicaUrl: "#",          // link da política de privacidade
+  reservaUrl: "https://www.60minutosescape.com/missoes",
+  cadeados: 3,
+  penalidadeDica: 15,        // segundos
+  textoConsentimento: "Quero receber no meu WhatsApp o voucher de desconto e também novidades, ofertas e convites do 60 Minutos. Para sair, é só responder SAIR a qualquer momento.",
+  versaoConsentimento: "v2-2026-11",
+  voucher: {
+    desconto: 10,                 // %
+    validadeDias: 30,
+    regras: "Válido de segunda a sexta, exceto feriados. Não acumula com outras ofertas.", // A CONFIRMAR com a gestão
+    reservaTexto: "60minutosescape.com/missoes"
+  }
+};
+
+/* ============ UTIL ============ */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R = Math.random;
+const ri = (a,b) => a + Math.floor(R()*(b-a+1));
+const pick = arr => arr[Math.floor(R()*arr.length)];
+const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const norm = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g,"").toUpperCase();
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function flash(icon, text, ms=900){ const f=$("#flash"); f.firstElementChild.innerHTML=`<span class="big">${icon}</span>${text}`; f.classList.add("on"); return new Promise(r=>setTimeout(()=>{f.classList.remove("on"); r();}, ms)); }
+function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if(navigator.vibrate) navigator.vibrate(120); }
+function goFull(){ const d=document.documentElement; if(d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(()=>{}); }
+async function rpc(fn, args){
+  const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method:"POST", headers:{ "apikey":CONFIG.supabaseKey, "Content-Type":"application/json" }, body:JSON.stringify(args) });
+  const txt = await r.text(); let data = null; try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = txt; }
+  if(!r.ok){ const err = new Error((data && data.message) || ("http_"+r.status)); err.code = data && data.message; throw err; }
+  return data;
+}
+async function tentar(fn, args, vezes=3){
+  let ultimo; for(let i=0;i<vezes;i++){ try{ return await rpc(fn,args); }catch(e){ ultimo=e; if(e.code && e.code!=="http_500") throw e; await new Promise(r=>setTimeout(r, 600*(i+1))); } }
+  throw ultimo;
+}
+function erroAmigavel(e){
+  const m = { consentimento_obrigatorio:"Para jogar, é preciso aceitar receber mensagens no WhatsApp.", idade_obrigatoria:"Confirme a caixa de idade para jogar.",
+    telefone_invalido:"Confere o número: DDD + celular, como (61) 99999-9999.", limite_correcoes:"Você já corrigiu o número o máximo de vezes. Fale com a recepção da unidade.",
+    sem_consentimento:"Esse número saiu da nossa lista do WhatsApp. Cadastre de novo para receber o voucher." };
+  return m[e && e.code] || "Não conseguimos falar com o servidor. Confere a internet e tenta de novo.";
+}
+function carregando(btn, on, txt){ if(on){ btn.dataset.t = btn.textContent; btn.textContent = txt||"Um segundo..."; btn.classList.add("loading"); } else { btn.textContent = btn.dataset.t || btn.textContent; btn.classList.remove("loading"); } }
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k])=>k.startsWith("utm_")||k==="origem"));
+
+/* ============ GERADORES DE ENIGMA ============ */
+const GERADORES = {
+
+  cifra(){
+    const palavras=["CHAVE","PISTA","ENIGMA","CODIGO","MISSAO","RELOGIO","TESOURO","PORTAL","CADEADO","SAIDA","MAPA","SEGREDO","TEMPO","ALERTA","LANTERNA","BUSSOLA","AVENTURA","DETETIVE"];
+    const w=pick(palavras), s=ri(1,5);
+    const enc=w.split("").map(c=>String.fromCharCode((c.charCodeAt(0)-65+s)%26+65)).join("");
+    return { tag:"Cadeado de letras", titulo:"A mensagem embaralhada",
+      intro:"Cada letra andou algumas casas no alfabeto. Descubra a palavra original.",
+      corpo:`<div class="cipher">${enc.split("").map(c=>`<span>${c}</span>`).join("")}</div>
+             <div class="clue">Pista do cofre: <b>A vira ${String.fromCharCode(65+s)}</b></div>
+             <div class="alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>`,
+      tipo:"texto", resposta:w, placeholder:"PALAVRA",
+      dicas:[`Volte <b>${s} casa${s>1?"s":""}</b> no alfabeto em cada letra.`, `A palavra começa com <b>${w[0]}</b> e termina com <b>${w[w.length-1]}</b>.`] };
+  },
+
+  sequencia(){
+    const tipos=[
+      ()=>{const a=ri(2,9),d=ri(3,9);return{t:[...Array(6)].map((_,i)=>a+d*i),r:`Some <b>${d}</b> a cada passo.`}},
+      ()=>{const a=ri(1,4),m=pick([2,3]);return{t:[...Array(6)].map((_,i)=>a*m**i),r:`Multiplique por <b>${m}</b> a cada passo.`}},
+      ()=>{const a=ri(1,9),x=ri(2,5),y=ri(6,11);const t=[a];for(let i=1;i<6;i++)t.push(t[i-1]+(i%2?x:y));return{t,r:`Some <b>${x}</b>, depois <b>${y}</b>, e vai alternando.`}},
+      ()=>{const o=ri(1,4);return{t:[...Array(6)].map((_,i)=>(i+o)**2),r:"São números multiplicados por eles mesmos: 2×2, 3×3, 4×4..."}},
+      ()=>{const a=ri(1,5),b=ri(a+1,a+5);const t=[a,b];for(let i=2;i<6;i++)t.push(t[i-1]+t[i-2]);return{t,r:"Cada número é a <b>soma dos dois anteriores</b>."}},
+      ()=>{const a=ri(1,9),d=ri(1,3);const t=[a];for(let i=1;i<6;i++)t.push(t[i-1]+d+i-1);return{t,r:"A diferença entre os números <b>cresce 1</b> a cada passo."}}
+    ];
+    const {t,r}=pick(tipos)();
+    return { tag:"Cadeado numérico", titulo:"O padrão escondido",
+      intro:"Os números seguem uma regra. Qual é o próximo?",
+      corpo:`<div class="seq">${t.slice(0,5).map(n=>`<span>${n}</span>`).join("")}<span class="q">?</span></div>`,
+      tipo:"numero", resposta:String(t[5]), placeholder:"NÚMERO",
+      dicas:[r, `A resposta tem <b>${String(t[5]).length} dígito${String(t[5]).length>1?"s":""}</b> e termina em <b>${String(t[5]).slice(-1)}</b>.`] };
+  },
+
+  simbolos(){
+    const conj=pick([["🔑","⏳","🔦"],["🧭","📜","💎"],["🎲","🔒","🕯️"],["🗝️","🧩","⌛"],["📦","🔍","⚙️"]]);
+    const vals=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3); const [a,b,c]=vals; const [A,B,C]=conj;
+    return { tag:"Cadeado de símbolos", titulo:"Cada símbolo vale um número",
+      intro:"Descubra quanto vale cada símbolo e resolva a última conta.",
+      corpo:`<div class="eqs">
+        <div class="eq">${A} + ${A} + ${A} = ${3*a}</div>
+        <div class="eq">${A} + ${B} + ${B} = ${a+2*b}</div>
+        <div class="eq">${B} + ${C} + ${C} = ${b+2*c}</div>
+        <div class="eq q">${C} + ${A} × ${B} = ?</div></div>`,
+      tipo:"numero", resposta:String(c+a*b), placeholder:"NÚMERO",
+      dicas:[`${A} vale <b>${a}</b>. E lembre: a multiplicação vem antes da soma.`, `${B} vale <b>${b}</b> e ${C} vale <b>${c}</b>.`] };
+  },
+
+  codigo(){ return { tag:"Cadeado de código", titulo:"Quebre o código", tipo:"codigo",
+      intro:"3 números diferentes, de 0 a 9. Você tem 8 tentativas. As cores dizem o quanto você chegou perto." }; },
+
+  direcional(){ return { tag:"Cadeado direcional", titulo:"Observe e repita", tipo:"setas",
+      intro:"O cadeado mostra uma sequência de setas. Toque em <b>Ver sequência</b> e depois repita na mesma ordem." }; }
+};
+
+/* ============ PARTIDA ============ */
+let P = null, tick = null;
+
+function novaPartida(){
+  const seed = (crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000;
+  R = mulberry32(seed);
+  const tipos = shuffle(Object.keys(GERADORES)).slice(0, CONFIG.cadeados);
+  P = { id:uid(), seed, tipos, i:0, start:Date.now(), penal:0, dicas:0, dicaLocal:0 };
+  $("#locks").innerHTML = tipos.map(()=>`<div class="lk">🔒</div>`).join("");
+  clearInterval(tick); tick = setInterval(atualizaTempo, 250); atualizaTempo();
+  show("s-game"); montaCadeado();
+}
+function tempoAtual(){ return Math.floor((Date.now()-P.start)/1000) + P.penal; }
+function atualizaTempo(){ $("#timer").textContent = fmt(tempoAtual()); }
+
+function montaCadeado(){
+  const locks = $("#locks").children;
+  [...locks].forEach((l,k)=>{ l.className = "lk" + (k<P.i?" done":"") + (k===P.i?" cur":""); l.textContent = k<P.i?"🔓":"🔒"; });
+  P.dicaLocal = 0; $("#hint").classList.remove("on"); $("#hint").innerHTML="";
+  const z = GERADORES[P.tipos[P.i]](); P.atual = z;
+  const pz = $("#pz");
+  pz.innerHTML = `<div class="tag">Cadeado ${P.i+1} de ${CONFIG.cadeados} · ${z.tag}</div><h2>${z.titulo}</h2><p class="mut">${z.intro}</p>`;
+  $("#b-hint").disabled = false;
+  if(z.tipo==="texto" || z.tipo==="numero") montaResposta(pz, z);
+  else if(z.tipo==="codigo") montaCodigo(pz, z);
+  else if(z.tipo==="setas") montaSetas(pz, z);
+}
+
+function montaResposta(pz, z){
+  pz.insertAdjacentHTML("beforeend", z.corpo + `<form class="ansbar" id="ans"><input class="in" id="ansIn" ${z.tipo==="numero"?'inputmode="numeric" pattern="[0-9]*"':'autocapitalize="characters" autocorrect="off" spellcheck="false"'} placeholder="${z.placeholder}" autocomplete="off" enterkeyhint="go"><button class="btn" type="submit">Testar</button></form>`);
+  $("#ans").onsubmit = e => { e.preventDefault(); const v=norm($("#ansIn").value); if(!v) return;
+    if(v===norm(z.resposta)) resolvido(); else { shake($("#ans")); $("#ansIn").select(); } };
+  z.dar = () => z.dicas[Math.min(P.dicaLocal, z.dicas.length-1)];
+  z.maxDicas = z.dicas.length;
+}
+
+function montaCodigo(pz, z){
+  const novoCod = () => shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,3);
+  let cod = novoCod(), tent = [], atual = [], revelado = {};
+  pz.insertAdjacentHTML("beforeend", `<div class="cb-rows" id="cbr"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>lugar certo</span><span><i style="background:var(--warn)"></i>existe, lugar errado</span><span><i style="background:#3a3a3a"></i>não existe</span></div>
+    <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-n="${n}">${n}</button>`).join("")}
+    <button class="key wide" data-a="del">Apagar</button><button class="key wide go" data-a="ok" style="grid-column:span 3">Testar código</button></div>`);
+  const MAX = 8;
+  function render(){
+    const rows = tent.map(t=>`<div class="cb-row">${t.map(c=>`<div class="cb-cell ${c.s}">${c.n}</div>`).join("")}</div>`);
+    if(tent.length<MAX) rows.push(`<div class="cb-row">${[0,1,2].map(k=>`<div class="cb-cell cur">${atual[k]!==undefined?atual[k]:(revelado[k]!==undefined?`<span style="opacity:.45">${revelado[k]}</span>`:"")}</div>`).join("")}</div>`);
+    $("#cbr").innerHTML = rows.join("") + `<div class="mut" style="text-align:center;font-size:13px">Tentativa ${Math.min(tent.length+1,MAX)} de ${MAX}</div>`;
+    document.querySelectorAll("#pad .key[data-n]").forEach(b=>b.classList.toggle("used", atual.includes(+b.dataset.n)));
+  }
+  $("#pad").onclick = async e => {
+    const b = e.target.closest(".key"); if(!b) return;
+    if(b.dataset.n!==undefined){ const n=+b.dataset.n; if(atual.length<3 && !atual.includes(n)) atual.push(n); }
+    else if(b.dataset.a==="del") atual.pop();
+    else if(b.dataset.a==="ok"){
+      if(atual.length<3){ shake($("#cbr")); return; }
+      const linha = atual.map((n,k)=>({n, s: cod[k]===n?"g":(cod.includes(n)?"y":"x")}));
+      tent.push(linha); atual=[];
+      if(linha.every(c=>c.s==="g")){ render(); return resolvido(); }
+      if(tent.length>=MAX){ render(); P.penal+=30; await flash("🔁","O código mudou!<br><span class='mut'>+30 segundos. Tenta de novo.</span>",1500); cod=novoCod(); tent=[]; revelado={}; P.dicaLocal=0; $("#b-hint").disabled=false; $("#hint").classList.remove("on"); $("#hint").innerHTML=""; }
+    }
+    render();
+  };
+  z.dar = () => { const livres=[0,1,2].filter(k=>revelado[k]===undefined); const k=pick(livres); revelado[k]=cod[k]; render();
+    return `O ${k+1}º número do código é <b>${cod[k]}</b>.`; };
+  z.maxDicas = 2;
+  render();
+}
+
+function montaSetas(pz, z){
+  const DIRS = { u:"↑", r:"→", d:"↓", l:"←" };
+  const len = 5; let seq = [], pos = 0, livre = false, vistas = 0;
+  const nova = () => { seq = [...Array(len)].map(()=>pick(["u","r","d","l"])); pos = 0; livre = false; vistas = 0; };
+  nova();
+  pz.insertAdjacentHTML("beforeend", `<div class="arrows" id="arw">
+      <span></span><button class="arw" data-d="u">↑</button><span></span>
+      <button class="arw" data-d="l">←</button><span></span><button class="arw" data-d="r">→</button>
+      <span></span><button class="arw" data-d="d">↓</button><span></span></div>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="b-see" style="margin-top:14px">Ver sequência</button>`);
+  const btns = d => $(`#arw .arw[data-d="${d}"]`);
+  const dots = () => $("#dots").innerHTML = seq.map((_,k)=>`<i class="${k<pos?"on":""}"></i>`).join("");
+  const lock = v => document.querySelectorAll("#arw .arw").forEach(b=>b.disabled=v);
+  async function tocar(){
+    livre=false; lock(true); $("#b-see").disabled=true; pos=0; dots();
+    for(const d of seq){ await new Promise(r=>setTimeout(r,260)); btns(d).classList.add("lit"); await new Promise(r=>setTimeout(r,520)); btns(d).classList.remove("lit"); }
+    livre=true; lock(false); $("#b-see").disabled=false; $("#b-see").textContent="Ver de novo (+15s)"; vistas++;
+  }
+  $("#b-see").onclick = () => { if(vistas>0){ P.penal+=CONFIG.penalidadeDica; P.dicas++; atualizaTempo(); } tocar(); };
+  $("#arw").onclick = async e => {
+    const b = e.target.closest(".arw"); if(!b || !livre) return;
+    b.classList.add("lit"); setTimeout(()=>b.classList.remove("lit"),150);
+    if(b.dataset.d===seq[pos]){ pos++; dots(); if(pos===seq.length){ livre=false; setTimeout(resolvido,250); } }
+    else { livre=false; shake($("#arw")); await flash("🔄","Errou a ordem!<br><span class='mut'>Nova sequência chegando.</span>",1200);
+      nova(); dots(); $("#b-see").textContent="Ver sequência"; lock(false); }
+  };
+  z.dar = () => `A sequência começa com <b>${seq.slice(0,2).map(d=>DIRS[d]).join(" ")}</b>.`;
+  z.maxDicas = 1;
+  dots();
+}
+
+$("#b-hint").onclick = () => {
+  const z = P.atual; if(!z || !z.dar) return;
+  P.penal += CONFIG.penalidadeDica; P.dicas++; atualizaTempo();
+  const txt = z.dar(); P.dicaLocal++;
+  const h = $("#hint"); h.innerHTML = (h.innerHTML?h.innerHTML+"<br>":"") + "💡 " + txt; h.classList.add("on");
+  if(P.dicaLocal >= (z.maxDicas||1)) $("#b-hint").disabled = true;
+};
+
+async function resolvido(){
+  const locks = $("#locks").children; locks[P.i].className="lk done"; locks[P.i].textContent="🔓";
+  if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  P.i++;
+  if(P.i < CONFIG.cadeados){ await flash("🔓", `Cadeado ${P.i} aberto!`, 900); montaCadeado(); }
+  else fim();
+}
+
+function fim(){
+  clearInterval(tick);
+  const t = tempoAtual(); const best = store.get("c60_best", null);
+  const recorde = best===null || t<best; if(recorde) store.set("c60_best", t);
+  $("#r-time").textContent = fmt(t); $("#r-hints").textContent = P.dicas; $("#r-best").textContent = fmt(recorde?t:best);
+  $("#end-msg").innerHTML = recorde && best!==null ? "<b>Novo recorde!</b> Você ficou mais rápido que da última vez."
+    : P.dicas===0 ? "Sem nenhuma dica. Isso é coisa de quem já nasceu aventureiro." : "Missão cumprida. Agora tenta sem dica?";
+  $("#r-seed").textContent = `Cofre nº ${P.seed}`;
+  const lead = store.get("c60_lead", null);
+  if(lead && lead.id){ P.salvando = tentar("cofre60_partida", { p_lead:lead.id, p_cofre:P.seed, p_cadeados:P.tipos, p_tempo:t, p_dicas:P.dicas }).catch(e=>{ P.erroPartida = e; }); }
+  const lead2 = store.get("c60_lead", {});
+  $("#b-voucher").textContent = lead2.voucher ? "🎟️ Ver meu voucher" : `🎟️ Receber meu voucher de ${CONFIG.voucher.desconto}% no WhatsApp`;
+  $("#v-note").textContent = lead2.voucher ? "Você já ganhou seu voucher. É um por número de WhatsApp." : "Um voucher por número de WhatsApp.";
+  const msg=`Abri o Cofre 60 do 60 Minutos em ${fmt(t)} ⏱️🔓 Duvido você abrir o seu mais rápido: ${location.href.split(/[?#]/)[0]}`;
+  $("#b-share").href = "https://wa.me/?text="+encodeURIComponent(msg);
+  show("s-end");
+}
+
+/* ============ CADASTRO ============ */
+const tel = $("#tel");
+function digits(v){ let d=(v||"").replace(/\D/g,""); if(d.startsWith("55") && d.length>11) d=d.slice(2); return d.slice(0,11); }
+function maskTel(d){ if(d.length>6) return `(${d.slice(0,2)}) ${d.slice(2, d.length-4)}-${d.slice(-4)}`; if(d.length>2) return `(${d.slice(0,2)}) ${d.slice(2)}`; return d; }
+function telValido(d){ return ((d.length===11 && d[2]==="9") || d.length===10) && +d.slice(0,2) >= 11; }
+function bindMask(input, errEl){ input.addEventListener("input", () => { input.value = maskTel(digits(input.value)); input.classList.remove("err"); errEl.textContent=""; }); }
+bindMask(tel, $("#e-tel"));
+["optin","age"].forEach(id=>$("#"+id).addEventListener("change",()=>{ $("#c-wa").classList.toggle("err",false); $("#c-age").classList.toggle("err",false); $("#e-form").textContent=""; }));
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const fn=$("#fn"), ln=$("#ln"); let ok=true;
+  [fn,ln].forEach(i=>{ const v=i.value.trim().length>=2; i.classList.toggle("err",!v); ok=ok&&v; });
+  const d = digits(tel.value);
+  if(!telValido(d)){ tel.classList.add("err"); $("#e-tel").textContent="Confere o número: DDD + celular, como (61) 99999-9999."; ok=false; }
+  const opt=$("#optin").checked, age=$("#age").checked;
+  $("#c-wa").classList.toggle("err",!opt); $("#c-age").classList.toggle("err",!age);
+  $("#e-form").textContent = !opt ? "Para jogar, é preciso aceitar receber mensagens no WhatsApp. É por lá que o seu voucher chega."
+    : !age ? "Confirme a caixa de idade para jogar." : "";
+  if(!ok||!opt||!age) return;
+  const btn = $("#b-submit"); carregando(btn, true, "Salvando...");
+  const payload = { nome:fn.value.trim(), sobrenome:ln.value.trim(), telefone:"+55"+d,
+    consentimento_whatsapp:true, texto_consentimento:CONFIG.textoConsentimento, versao_consentimento:CONFIG.versaoConsentimento,
+    declarou_12_ou_mais:true, origem:Object.assign({ pagina:location.href.split(/[?#]/)[0] }, utm), dispositivo:navigator.userAgent };
+  try{
+    const id = await tentar("cofre60_cadastrar", { p: payload });
+    store.set("c60_lead", { id, nome:payload.nome, telefone:payload.telefone });
+    carregando(btn, false); refreshWho(); mostraPremio();
+  }catch(err){ carregando(btn, false); $("#e-form").textContent = erroAmigavel(err); }
+};
+
+/* ============ NAVEGAÇÃO ============ */
+function leadAtual(){ const l = store.get("c60_lead", null); return l && l.id ? l : null; }
+function refreshWho(){
+  const lead = leadAtual(), w=$("#who");
+  if(lead){ w.hidden=false; w.innerHTML = `Jogando como <b>${lead.nome}</b> · <button id="b-swap">não sou eu</button>`;
+    $("#b-swap").onclick = () => { localStorage.removeItem("c60_lead"); refreshWho(); }; }
+  else w.hidden=true;
+}
+function voltarAoCadastro(){ localStorage.removeItem("c60_lead"); refreshWho(); show("s-form"); }
+$("#b-start").onclick = () => { goFull(); const l = leadAtual(); !l ? show("s-form") : (l.voucher ? novaPartida() : mostraPremio()); };
+$("#b-again").onclick = () => novaPartida();
+
+/* ============ PRÊMIO E VOUCHER ============ */
+function mostraPremio(){
+  const lead = leadAtual();
+  $("#prize-tel").innerHTML = `Ele chega no número <b>${maskTel(lead.telefone.slice(3))}</b> assim que você abrir o cofre.`;
+  show("s-prize");
+}
+$("#b-go").onclick = () => novaPartida();
+
+let editando = false;
+function abreConfirmacao(){
+  const lead = leadAtual(); if(!lead) return voltarAoCadastro();
+  if(lead.voucher) return mostraEnviado(false);
+  editando = false;
+  $("#c-tel").textContent = maskTel(lead.telefone.slice(3)); $("#c-tel").hidden = false;
+  $("#c-edit").hidden = true; $("#e-tel2").textContent = "";
+  $("#b-confirm").textContent = "Sim, enviar para este número";
+  $("#b-fix").textContent = "Corrigir número";
+  show("s-confirm");
+}
+$("#b-voucher").onclick = abreConfirmacao;
+bindMask($("#tel2"), $("#e-tel2"));
+function modoEdicao(on){
+  editando = on; const lead = leadAtual();
+  $("#c-tel").hidden = on; $("#c-edit").hidden = !on;
+  $("#b-confirm").textContent = on ? "Enviar para o número corrigido" : "Sim, enviar para este número";
+  $("#b-fix").textContent = on ? "Cancelar" : "Corrigir número";
+  if(on){ $("#tel2").value = maskTel(lead.telefone.slice(3)); $("#tel2").focus(); $("#tel2").select(); }
+}
+$("#b-fix").onclick = () => modoEdicao(!editando);
+function mensagemVoucher(nome, v){
+  return `🔓 Cofre aberto, ${nome}!\n\nSeu voucher do Cofre 60 chegou:\n🎟️ *${v.desconto}% de desconto* em uma missão do 60 Minutos\nCódigo: *${v.codigo}*\nVálido até *${v.validade}*. ${v.regras}\n\nMostre esta mensagem na recepção da unidade.\nBora escolher a missão? 👉 ${CONFIG.voucher.reservaTexto}`;
+}
+$("#b-confirm").onclick = async () => {
+  const lead = leadAtual(); if(!lead) return voltarAoCadastro();
+  let destino = lead.telefone;
+  if(editando){
+    const d = digits($("#tel2").value);
+    if(!telValido(d)){ $("#tel2").classList.add("err"); $("#e-tel2").textContent = "Confere o número: DDD + celular, como (61) 99999-9999."; shake($("#tel2")); return; }
+    destino = "+55" + d;
+  }
+  const btn = $("#b-confirm"); carregando(btn, true, "Enviando...");
+  try{
+    if(P && P.salvando) await P.salvando;
+    if(P && P.erroPartida){ P.erroPartida = null; await tentar("cofre60_partida", { p_lead:lead.id, p_cofre:P.seed, p_cadeados:P.tipos, p_tempo:tempoAtual(), p_dicas:P.dicas }); }
+    const v = await tentar("cofre60_emitir_voucher", { p_lead:lead.id, p_telefone:destino });
+    lead.telefone = v.telefone; lead.voucher = v; store.set("c60_lead", lead);
+    carregando(btn, false); mostraEnviado(!v.ja_existia);
+  }catch(err){
+    carregando(btn, false);
+    if(err.code === "lead_inexistente"){ return voltarAoCadastro(); }
+    if(err.code === "cofre_nao_aberto"){ $("#e-tel2").textContent = ""; await flash("🔒","Abra o cofre primeiro!",1200); return novaPartida(); }
+    if(!editando) modoEdicao(true);
+    $("#e-tel2").textContent = erroAmigavel(err);
+  }
+};
+function mostraEnviado(novo){
+  const lead = leadAtual(); const v = lead.voucher;
+  $("#sent-msg").innerHTML = novo
+    ? `Seu voucher está a caminho do <b>${maskTel(v.telefone.slice(3))}</b>. Abra o WhatsApp e mostre a mensagem na recepção.`
+    : `Esse número já ganhou um voucher. Ele foi enviado para <b>${maskTel(v.telefone.slice(3))}</b>. É um por número de WhatsApp.`;
+  $("#sent-preview").textContent = mensagemVoucher(lead.nome, v);
+  show("s-sent");
+}
+$("#b-resend").onclick = async () => {
+  const lead = leadAtual(); if(!lead || !lead.voucher) return;
+  const b = $("#b-resend"); b.disabled = true;
+  try{ const ok = await rpc("cofre60_reenviar_voucher", { p_lead:lead.id }); b.textContent = ok ? "Pedido de reenvio feito" : "Aguarde 1 minuto"; }
+  catch(e){ b.textContent = "Tente de novo"; }
+  setTimeout(()=>{ b.disabled=false; b.textContent="Reenviar"; }, 60000);
+};
+$("#b-wrong").onclick = async () => {
+  const lead = leadAtual(); if(!lead || !lead.voucher) return;
+  try{ await rpc("cofre60_numero_errado", { p_lead:lead.id }); }
+  catch(e){ $("#sent-msg").innerHTML = erroAmigavel(e); return; }
+  delete lead.voucher; store.set("c60_lead", lead);
+  abreConfirmacao(); modoEdicao(true);
+};
+$("#l-priv").href = CONFIG.politicaUrl;
+refreshWho();
+</script>
+</body>
+</html>
