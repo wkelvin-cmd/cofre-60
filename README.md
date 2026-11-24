@@ -1,10 +1,26 @@
 # Cofre 60 · 60 Minutos Escape Game
 
-Enigma mobile em tela cheia para captar leads de WhatsApp. A pessoa se cadastra, aceita receber mensagens no WhatsApp (obrigatório para jogar), abre 3 cadeados que mudam a cada partida e ganha um **voucher de 10% de desconto** enviado para o WhatsApp, para apresentar na recepção.
+Enigma mobile em tela cheia para captar leads de WhatsApp. A pessoa se cadastra, aceita receber mensagens no WhatsApp (obrigatório para jogar), abre 3 cadeados que mudam a cada partida e ganha **uma surpresa**: o prêmio que estiver no ar (desconto, brinde ou outro), enviado para o WhatsApp para apresentar na recepção.
 
-- **Site:** um único arquivo, `index.html` (HTML, CSS e JS, sem dependências). Funciona no GitHub Pages.
+- **Jogo:** `index.html`
+- **Configuração do prêmio (equipe):** `admin.html`, protegida por senha
+
+- **Site:** dois arquivos, `index.html` e `admin.html` (HTML, CSS e JS, sem dependências). Funciona no GitHub Pages.
+- **Editar o visual:** altere `dev/template.html` ou `dev/admin_template.html` e rode `python3 dev/build.py` (embute o logo e gera os dois arquivos).
 - **Banco:** Supabase, schema `cofre60` (não exposto pela API). O site só acessa por funções RPC.
-- **SQL:** `supabase/001_cofre60.sql` (já aplicado no projeto `edigkrrvaukjuvxfmiml`).
+- **SQL:** `supabase/001_cofre60.sql` e `supabase/002_premios_configuraveis.sql` (já aplicados no projeto `edigkrrvaukjuvxfmiml`).
+
+## Configurar o prêmio
+
+Abra `.../cofre-60/admin.html` e entre com a senha da equipe.
+
+- **Criar prêmio:** nome (o que aparece grande no fim do jogo), tipo, descrição, regras, validade em dias (vazio = sem validade) e como resgatar. A prévia mostra a tela do cofre aberto e a mensagem do WhatsApp.
+- **Colocar no ar:** só um prêmio fica no ar por vez. Quem abre o cofre ganha o prêmio que estiver no ar naquele momento.
+- **Fechar o cofre:** tira todos os prêmios do ar. A tela inicial mostra "O cofre está fechado no momento. Volte em breve." e o botão de jogar fica desativado.
+- **Editar** muda só os próximos envios. Cada voucher guarda uma cópia do prêmio que a pessoa ganhou.
+- **Duplicar** cria um prêmio novo a partir de um existente.
+- **1 prêmio por número de WhatsApp em cada prêmio.** Quando um prêmio novo entra no ar, quem já ganhou o anterior pode ganhar o novo.
+- Depois de 10 senhas erradas em 15 minutos, o acesso fica bloqueado por 15 minutos.
 
 ## Publicar no GitHub Pages
 
@@ -16,11 +32,11 @@ Links com origem rastreada: `.../?utm_source=instagram&utm_medium=stories&utm_ca
 
 ## Fluxo
 
-1. Abertura → **Quero jogar**
+1. Abertura: "Cofre 60 · Abra os 3 cadeados e ganhe uma surpresa do 60 Minutos Escape Game" → **Quero jogar**
 2. Cadastro: nome, sobrenome, WhatsApp, aceite de WhatsApp (obrigatório) e confirmação de 12 anos ou mais (obrigatória). O servidor também recusa cadastro sem aceite.
-3. Tela "Tem um desconto dentro do cofre"
+3. Tela "Tem uma surpresa dentro do cofre" (sem revelar o prêmio)
 4. 3 cadeados sorteados (cifra, sequência, símbolos, código, direcional)
-5. Cofre aberto → botão único **Receber meu voucher de 10% no WhatsApp**
+5. Cofre aberto → o prêmio é revelado → botão único **Receber meu prêmio no WhatsApp**
 6. Confirmar ou corrigir o número
 7. Voucher registrado com status `pendente` → a automação envia pelo WhatsApp
 
@@ -30,32 +46,29 @@ Links com origem rastreada: `.../?utm_source=instagram&utm_medium=stories&utm_ca
 |---|---|
 | `cofre60.leads` | Cadastro, texto e versão do consentimento, data do aceite, origem, opt-out |
 | `cofre60.partidas` | Cada cofre aberto: número do cofre, cadeados, tempo, dicas |
-| `cofre60.vouchers` | Código, telefone, validade, regras, status (`pendente`, `enviado`, `falhou`, `usado`, `cancelado`) |
-| `cofre60.config` | Desconto, validade em dias, texto das regras, limite de correções de número |
+| `cofre60.premios` | Prêmios configurados; no máximo um `ativo` |
+| `cofre60.vouchers` | Código, telefone, cópia do prêmio, validade, regras, status (`pendente`, `enviado`, `falhou`, `usado`, `cancelado`) |
+| `cofre60.config` | Senha da tela de configuração (criptografada) e limite de correções de número |
 
 Regras garantidas pelo banco:
 - Cadastro só com aceite de WhatsApp e confirmação de idade.
 - Voucher só depois de pelo menos uma partida registrada.
-- **1 voucher ativo por número de WhatsApp.** Se o número já tem voucher, o mesmo código é devolvido.
+- **1 voucher ativo por número em cada prêmio.** Se o número já ganhou o prêmio que está no ar, o mesmo código é devolvido.
+- Sem prêmio no ar, nenhum voucher é emitido.
 - "Número errado" cancela o voucher não usado e permite enviar a outro número (máximo de 2 vezes por cadastro).
 - Reenvio no máximo 1 vez por minuto.
 
-### Alterar desconto, validade ou regras
-
-```sql
-update cofre60.config set desconto = 10, validade_dias = 30,
-  regras = 'Válido de segunda a sexta, exceto feriados. Não acumula com outras ofertas.';
-```
-
 ### Funções
 
-Públicas (chave publishable, usadas pelo site): `cofre60_cadastrar`, `cofre60_partida`, `cofre60_emitir_voucher`, `cofre60_reenviar_voucher`, `cofre60_numero_errado`.
+Públicas (chave publishable, usadas pelo site): `cofre60_premio_atual`, `cofre60_cadastrar`, `cofre60_partida`, `cofre60_emitir_voucher`, `cofre60_reenviar_voucher`, `cofre60_numero_errado`.
+
+Tela de configuração (exigem a senha da equipe): `cofre60_admin_entrar`, `cofre60_admin_listar`, `cofre60_admin_salvar_premio`, `cofre60_admin_ativar_premio`, `cofre60_admin_trocar_senha`.
 
 Internas (só com a chave secreta `service_role`, nunca no site):
 
 | Função | Para quê |
 |---|---|
-| `cofre60_vouchers_pendentes(p_limite)` | Lista vouchers a enviar (nome, telefone, código, validade, regras) |
+| `cofre60_vouchers_pendentes(p_limite)` | Lista vouchers a enviar (nome, telefone, código, prêmio, descrição, validade, regras, como resgatar) |
 | `cofre60_marcar_envio(p_voucher, p_ok, p_erro)` | Marca como `enviado` ou `falhou` (até 5 tentativas) |
 | `cofre60_consultar_voucher(p_codigo)` | Recepção: confere código, status e validade |
 | `cofre60_usar_voucher(p_codigo, p_unidade)` | Recepção: dá baixa no voucher |
@@ -70,23 +83,24 @@ O site não envia mensagem: ele cria o voucher como `pendente`. Uma automação 
 3. Chamar `cofre60_marcar_envio` com o resultado.
 4. Quando alguém responder SAIR, chamar `cofre60_opt_out`.
 
-Texto sugerido para o modelo de mensagem:
+Texto sugerido para o modelo de mensagem (as variáveis vêm de `cofre60_vouchers_pendentes`):
 
 ```
-🔓 Cofre aberto, {{1}}!
+🔓 Cofre aberto, {{1 nome}}!
 
-Seu voucher do Cofre 60 chegou:
-🎟️ *{{2}}% de desconto* em uma missão do 60 Minutos
-Código: *{{3}}*
-Válido até *{{4}}*. {{5}}
+Seu prêmio do Cofre 60 chegou:
+🎁 *{{2 premio}}*
+{{3 descricao}}
+Código: *{{4 codigo}}*
+{{5 validade + regras}}
 
-Mostre esta mensagem na recepção da unidade.
+{{6 instrucao_resgate}}
 Bora escolher a missão? 👉 60minutosescape.com/missoes
 ```
 
 ## Pendências antes de divulgar
 
 - Link da política de privacidade (`CONFIG.politicaUrl` no `index.html`).
-- Regras, validade e unidades do voucher aprovadas pela gestão.
+- Regras, validade e unidades de cada prêmio aprovadas pela gestão.
 - Validação jurídica do texto de consentimento e da confirmação de idade.
 - Recepção treinada para conferir e dar baixa no código.

@@ -133,6 +133,12 @@
   .lbl{font-size:12px;color:var(--mut);text-align:left;text-transform:uppercase;letter-spacing:1px;font-weight:700}
   .note{font-size:12.5px;color:var(--mut);text-align:center}
   .linkbtn{background:none;border:0;color:#ff8a9b;text-decoration:underline;font-size:14px;cursor:pointer;padding:6px}
+  .vault{font-size:84px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 10px 24px rgba(200,16,46,.45));animation:float 3s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px) rotate(-4deg)}}
+  .reveal{width:100%;background:linear-gradient(160deg,#2a0710,#1e1e1e);border:2px solid var(--red);border-radius:18px;padding:18px;margin:10px 0 4px;text-align:center}
+  .reveal .lbl{text-align:center;color:#ff8a9b}
+  .reveal h3{font-size:26px;line-height:1.15;margin:6px 0 6px;font-weight:900}
+  .reveal p{margin:0;font-size:14.5px}
   .who{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
   .who button{background:none;border:0;color:#ff8a9b;text-decoration:underline;font-size:13px;cursor:pointer}
 </style>
@@ -143,15 +149,11 @@
   <!-- 1. ABERTURA -->
   <section class="screen on center" id="s-intro">
     <img class="logo" src="__LOGO__" alt="60 Minutos Escape Game">
-    <div class="grow" style="display:flex;flex-direction:column;justify-content:center;width:100%">
-      <span class="pill" style="align-self:center">🔒 Missão relâmpago</span>
-      <h1>Cofre <em>60</em></h1>
-      <p>3 cadeados entre você e o cofre.<br><b>A cada partida, um cofre novo.</b> Quanto tempo você leva?</p>
-      <div class="stack" style="margin-top:14px">
-        <div class="feat"><span class="ic">🎟️</span><div><b>Abriu o cofre, ganhou 10%</b><span class="mut">Quem abre os 3 cadeados recebe um voucher de desconto no WhatsApp.</span></div></div>
-        <div class="feat"><span class="ic">🧩</span><div><b>Enigmas que mudam sempre</b><span class="mut">Cifras, sequências, códigos e memória. Nunca o mesmo cofre duas vezes.</span></div></div>
-        <div class="feat"><span class="ic">⏱️</span><div><b>Cronômetro ligado</b><span class="mut">Cada dica soma 15 segundos. Pedir dica não é vergonha. É estratégia.</span></div></div>
-      </div>
+    <div class="grow" style="display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%">
+      <div class="vault" aria-hidden="true">🔒</div>
+      <h1 style="font-size:46px">Cofre <em>60</em></h1>
+      <p style="font-size:18px;max-width:300px">Abra os 3 cadeados e ganhe uma <b>surpresa</b> do 60 Minutos Escape Game.</p>
+      <p class="mut" id="closed" hidden style="margin-top:8px">O cofre está fechado no momento. Volte em breve.</p>
     </div>
     <div style="width:100%" class="stack">
       <button class="btn" id="b-start">Quero jogar</button>
@@ -177,25 +179,25 @@
         <div class="err-msg" id="e-tel"></div>
       </div>
       <label class="chk" id="c-wa"><input type="checkbox" id="optin">
-        <span><b>Quero receber no meu WhatsApp o voucher de desconto e também novidades, ofertas e convites do 60 Minutos.</b> Para sair, é só responder SAIR a qualquer momento.</span></label>
+        <span><b>Quero receber no meu WhatsApp o meu prêmio e também novidades, ofertas e convites do 60 Minutos.</b> Para sair, é só responder SAIR a qualquer momento.</span></label>
       <label class="chk" id="c-age"><input type="checkbox" id="age">
         <span>Tenho <b>12 anos ou mais</b>. Se tenho menos, estou cadastrando o WhatsApp do meu responsável, com autorização dele.</span></label>
       <div class="err-msg" id="e-form"></div>
-      <p class="mut" style="font-size:12.5px;margin:0"><b>Para jogar, é preciso aceitar receber mensagens no WhatsApp.</b> É por lá que o seu voucher chega. Usamos seus dados só para isso. <a href="#" id="l-priv" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+      <p class="mut" style="font-size:12.5px;margin:0"><b>Para jogar, é preciso aceitar receber mensagens no WhatsApp.</b> É por lá que o seu prêmio chega. Usamos seus dados só para isso. <a href="#" id="l-priv" target="_blank" rel="noopener">Política de privacidade</a>.</p>
       <button class="btn" type="submit" id="b-submit">Abrir o cofre</button>
     </form>
   </section>
 
-  <!-- 2B. PRÊMIO -->
+  <!-- 2B. SURPRESA -->
   <section class="screen center" id="s-prize">
     <img class="logo" src="__LOGO__" alt="60 Minutos Escape Game" style="width:70px">
     <div class="grow" style="display:flex;flex-direction:column;justify-content:center;width:100%;align-items:center">
-      <div class="prize"><b>10%</b><span>OFF</span></div>
-      <h1 style="font-size:28px;margin-top:18px">Tem um desconto<br>dentro do cofre</h1>
-      <p>Abra os 3 cadeados e ganhe <b>10% de desconto</b> em uma missão do 60 Minutos.</p>
+      <div class="vault" aria-hidden="true">🎁</div>
+      <h1 style="font-size:28px;margin-top:10px">Tem uma surpresa<br>dentro do cofre</h1>
+      <p>Abra os 3 cadeados para descobrir o que é.</p>
       <div class="stack" style="width:100%;margin-top:8px">
-        <div class="feat"><span class="ic">📲</span><div><b>O voucher vai para o seu WhatsApp</b><span class="mut" id="prize-tel"></span></div></div>
-        <div class="feat"><span class="ic">🛎️</span><div><b>Mostre na recepção</b><span class="mut">É só apresentar a mensagem do voucher na recepção da unidade.</span></div></div>
+        <div class="feat"><span class="ic">📲</span><div><b>A surpresa vai para o seu WhatsApp</b><span class="mut" id="prize-tel"></span></div></div>
+        <div class="feat"><span class="ic">🛎️</span><div><b>Mostre na recepção</b><span class="mut">Para resgatar, é só apresentar a mensagem na recepção da unidade.</span></div></div>
       </div>
     </div>
     <button class="btn" id="b-go" style="margin-top:16px">Começar a missão</button>
@@ -223,6 +225,11 @@
     <div style="font-size:64px;margin-top:10px">🔓</div>
     <h1 style="font-size:30px">Cofre aberto!</h1>
     <p id="end-msg"></p>
+    <div class="reveal" id="reveal" hidden>
+      <div class="lbl">Sua surpresa é</div>
+      <h3 id="rv-title"></h3>
+      <p class="mut" id="rv-desc"></p>
+    </div>
     <div class="stat" style="width:100%">
       <div><b id="r-time">00:00</b><span>seu tempo</span></div>
       <div><b id="r-hints">0</b><span>dicas</span></div>
@@ -231,8 +238,8 @@
     <p class="mut" id="r-seed"></p>
     <div class="grow"></div>
     <div class="stack" style="width:100%">
-      <button class="btn wa" id="b-voucher">🎟️ Receber meu voucher de 10% no WhatsApp</button>
-      <div class="note" id="v-note">Um voucher por número de WhatsApp.</div>
+      <button class="btn wa" id="b-voucher">🎁 Receber meu prêmio no WhatsApp</button>
+      <div class="note" id="v-note">Um prêmio por número de WhatsApp.</div>
     </div>
   </section>
 
@@ -240,7 +247,7 @@
   <section class="screen" id="s-confirm">
     <div class="tag">Último passo</div>
     <h2>Este é o seu WhatsApp?</h2>
-    <p class="mut">O voucher de 10% vai para este número. Confira antes de enviar.</p>
+    <p class="mut">Seu prêmio vai para este número. Confira antes de enviar.</p>
     <div class="telbig" id="c-tel"></div>
     <div id="c-edit" hidden style="margin:16px 0">
       <label class="f" for="tel2">WhatsApp com DDD</label>
@@ -257,7 +264,7 @@
   <!-- 6. VOUCHER ENVIADO -->
   <section class="screen center" id="s-sent">
     <div style="font-size:60px">✅</div>
-    <h1 style="font-size:28px">Voucher enviado!</h1>
+    <h1 style="font-size:28px">Prêmio enviado!</h1>
     <p id="sent-msg"></p>
     <div style="width:100%;margin-top:6px">
       <div class="lbl">Prévia da mensagem</div>
@@ -283,14 +290,9 @@ const CONFIG = {
   reservaUrl: "https://www.60minutosescape.com/missoes",
   cadeados: 3,
   penalidadeDica: 15,        // segundos
-  textoConsentimento: "Quero receber no meu WhatsApp o voucher de desconto e também novidades, ofertas e convites do 60 Minutos. Para sair, é só responder SAIR a qualquer momento.",
-  versaoConsentimento: "v2-2026-11",
-  voucher: {
-    desconto: 10,                 // %
-    validadeDias: 30,
-    regras: "Válido de segunda a sexta, exceto feriados. Não acumula com outras ofertas.", // A CONFIRMAR com a gestão
-    reservaTexto: "60minutosescape.com/missoes"
-  }
+  textoConsentimento: "Quero receber no meu WhatsApp o meu prêmio e também novidades, ofertas e convites do 60 Minutos. Para sair, é só responder SAIR a qualquer momento.",
+  versaoConsentimento: "v3-2026-11",
+  reservaTexto: "60minutosescape.com/missoes"
 };
 
 /* ============ UTIL ============ */
@@ -324,7 +326,8 @@ async function tentar(fn, args, vezes=3){
 function erroAmigavel(e){
   const m = { consentimento_obrigatorio:"Para jogar, é preciso aceitar receber mensagens no WhatsApp.", idade_obrigatoria:"Confirme a caixa de idade para jogar.",
     telefone_invalido:"Confere o número: DDD + celular, como (61) 99999-9999.", limite_correcoes:"Você já corrigiu o número o máximo de vezes. Fale com a recepção da unidade.",
-    sem_consentimento:"Esse número saiu da nossa lista do WhatsApp. Cadastre de novo para receber o voucher." };
+    sem_consentimento:"Esse número saiu da nossa lista do WhatsApp. Cadastre de novo para receber o prêmio.",
+    sem_premio:"O cofre está fechado no momento. Volte em breve." };
   return m[e && e.code] || "Não conseguimos falar com o servidor. Confere a internet e tenta de novo.";
 }
 function carregando(btn, on, txt){ if(on){ btn.dataset.t = btn.textContent; btn.textContent = txt||"Um segundo..."; btn.classList.add("loading"); } else { btn.textContent = btn.dataset.t || btn.textContent; btn.classList.remove("loading"); } }
@@ -513,8 +516,10 @@ function fim(){
   const lead = store.get("c60_lead", null);
   if(lead && lead.id){ P.salvando = tentar("cofre60_partida", { p_lead:lead.id, p_cofre:P.seed, p_cadeados:P.tipos, p_tempo:t, p_dicas:P.dicas }).catch(e=>{ P.erroPartida = e; }); }
   const lead2 = store.get("c60_lead", {});
-  $("#b-voucher").textContent = lead2.voucher ? "🎟️ Ver meu voucher" : `🎟️ Receber meu voucher de ${CONFIG.voucher.desconto}% no WhatsApp`;
-  $("#v-note").textContent = lead2.voucher ? "Você já ganhou seu voucher. É um por número de WhatsApp." : "Um voucher por número de WhatsApp.";
+  const jaTem = voucherDoPremioAtual(lead2);
+  $("#b-voucher").textContent = jaTem ? "🎁 Ver meu prêmio" : "🎁 Receber meu prêmio no WhatsApp";
+  $("#v-note").textContent = jaTem ? "Você já ganhou esse prêmio. É um por número de WhatsApp." : "Um prêmio por número de WhatsApp.";
+  revelarPremio();
   const msg=`Abri o Cofre 60 do 60 Minutos em ${fmt(t)} ⏱️🔓 Duvido você abrir o seu mais rápido: ${location.href.split(/[?#]/)[0]}`;
   $("#b-share").href = "https://wa.me/?text="+encodeURIComponent(msg);
   show("s-end");
@@ -559,7 +564,22 @@ function refreshWho(){
   else w.hidden=true;
 }
 function voltarAoCadastro(){ localStorage.removeItem("c60_lead"); refreshWho(); show("s-form"); }
-$("#b-start").onclick = () => { goFull(); const l = leadAtual(); !l ? show("s-form") : (l.voucher ? novaPartida() : mostraPremio()); };
+let PREMIO = null;
+function voucherDoPremioAtual(l){ return !!(l && l.voucher && PREMIO && l.voucher.premio_id === PREMIO.id); }
+async function carregarPremio(){
+  try{ PREMIO = await rpc("cofre60_premio_atual", {}); }catch(e){ return null; }
+  const fechado = !PREMIO;
+  $("#closed").hidden = !fechado; $("#b-start").disabled = fechado;
+  return PREMIO;
+}
+function revelarPremio(){
+  const r = $("#reveal");
+  if(!PREMIO){ r.hidden = true; carregarPremio().then(p=>{ if(p) revelarPremio(); }); return; }
+  $("#rv-title").textContent = PREMIO.titulo;
+  $("#rv-desc").textContent = PREMIO.descricao || "";
+  r.hidden = false;
+}
+$("#b-start").onclick = () => { goFull(); const l = leadAtual(); !l ? show("s-form") : (voucherDoPremioAtual(l) ? novaPartida() : mostraPremio()); };
 $("#b-again").onclick = () => novaPartida();
 
 /* ============ PRÊMIO E VOUCHER ============ */
@@ -573,7 +593,7 @@ $("#b-go").onclick = () => novaPartida();
 let editando = false;
 function abreConfirmacao(){
   const lead = leadAtual(); if(!lead) return voltarAoCadastro();
-  if(lead.voucher) return mostraEnviado(false);
+  if(voucherDoPremioAtual(lead)) return mostraEnviado(false);
   editando = false;
   $("#c-tel").textContent = maskTel(lead.telefone.slice(3)); $("#c-tel").hidden = false;
   $("#c-edit").hidden = true; $("#e-tel2").textContent = "";
@@ -592,7 +612,13 @@ function modoEdicao(on){
 }
 $("#b-fix").onclick = () => modoEdicao(!editando);
 function mensagemVoucher(nome, v){
-  return `🔓 Cofre aberto, ${nome}!\n\nSeu voucher do Cofre 60 chegou:\n🎟️ *${v.desconto}% de desconto* em uma missão do 60 Minutos\nCódigo: *${v.codigo}*\nVálido até *${v.validade}*. ${v.regras}\n\nMostre esta mensagem na recepção da unidade.\nBora escolher a missão? 👉 ${CONFIG.voucher.reservaTexto}`;
+  const linhas = [`🔓 Cofre aberto, ${nome}!`, "", "Seu prêmio do Cofre 60 chegou:", `🎁 *${v.titulo}*`];
+  if(v.descricao) linhas.push(v.descricao);
+  linhas.push(`Código: *${v.codigo}*`);
+  const cond = [v.validade ? `Válido até *${v.validade}*.` : "", v.regras || ""].filter(Boolean).join(" ");
+  if(cond) linhas.push(cond);
+  linhas.push("", v.instrucao_resgate || "Mostre esta mensagem na recepção da unidade.", `Bora escolher a missão? 👉 ${CONFIG.reservaTexto}`);
+  return linhas.join("\n");
 }
 $("#b-confirm").onclick = async () => {
   const lead = leadAtual(); if(!lead) return voltarAoCadastro();
@@ -607,11 +633,13 @@ $("#b-confirm").onclick = async () => {
     if(P && P.salvando) await P.salvando;
     if(P && P.erroPartida){ P.erroPartida = null; await tentar("cofre60_partida", { p_lead:lead.id, p_cofre:P.seed, p_cadeados:P.tipos, p_tempo:tempoAtual(), p_dicas:P.dicas }); }
     const v = await tentar("cofre60_emitir_voucher", { p_lead:lead.id, p_telefone:destino });
+    v.premio_id = PREMIO ? PREMIO.id : null;
     lead.telefone = v.telefone; lead.voucher = v; store.set("c60_lead", lead);
     carregando(btn, false); mostraEnviado(!v.ja_existia);
   }catch(err){
     carregando(btn, false);
     if(err.code === "lead_inexistente"){ return voltarAoCadastro(); }
+    if(err.code === "sem_premio"){ await flash("🔒","O cofre fechou!<br><span class='mut'>Volte em breve.</span>",1600); PREMIO=null; await carregarPremio(); return show("s-intro"); }
     if(err.code === "cofre_nao_aberto"){ $("#e-tel2").textContent = ""; await flash("🔒","Abra o cofre primeiro!",1200); return novaPartida(); }
     if(!editando) modoEdicao(true);
     $("#e-tel2").textContent = erroAmigavel(err);
@@ -620,8 +648,8 @@ $("#b-confirm").onclick = async () => {
 function mostraEnviado(novo){
   const lead = leadAtual(); const v = lead.voucher;
   $("#sent-msg").innerHTML = novo
-    ? `Seu voucher está a caminho do <b>${maskTel(v.telefone.slice(3))}</b>. Abra o WhatsApp e mostre a mensagem na recepção.`
-    : `Esse número já ganhou um voucher. Ele foi enviado para <b>${maskTel(v.telefone.slice(3))}</b>. É um por número de WhatsApp.`;
+    ? `Seu prêmio está a caminho do <b>${maskTel(v.telefone.slice(3))}</b>. Abra o WhatsApp e mostre a mensagem na recepção.`
+    : `Esse número já ganhou esse prêmio. Ele foi enviado para <b>${maskTel(v.telefone.slice(3))}</b>. É um por número de WhatsApp.`;
   $("#sent-preview").textContent = mensagemVoucher(lead.nome, v);
   show("s-sent");
 }
@@ -641,6 +669,7 @@ $("#b-wrong").onclick = async () => {
 };
 $("#l-priv").href = CONFIG.politicaUrl;
 refreshWho();
+carregarPremio();
 </script>
 </body>
 </html>
