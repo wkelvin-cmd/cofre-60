@@ -321,7 +321,6 @@ const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padSt
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
 function flash(icon, text, ms=900){ const f=$("#flash"); f.firstElementChild.innerHTML=`<span class="big">${icon}</span>${text}`; f.classList.add("on"); return new Promise(r=>setTimeout(()=>{f.classList.remove("on"); r();}, ms)); }
 function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if(navigator.vibrate) navigator.vibrate(120); }
-function goFull(){ const d=document.documentElement; if(d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(()=>{}); }
 async function rpc(fn, args){
   const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, {
     method:"POST", headers:{ "apikey":CONFIG.supabaseKey, "Content-Type":"application/json" }, body:JSON.stringify(args) });
@@ -588,7 +587,7 @@ function revelarPremio(){
   $("#rv-desc").textContent = PREMIO.descricao || "";
   r.hidden = false;
 }
-$("#b-start").onclick = () => { goFull(); const l = leadAtual(); !l ? show("s-form") : (voucherDoPremioAtual(l) ? novaPartida() : mostraPremio()); };
+$("#b-start").onclick = () => { const l = leadAtual(); !l ? show("s-form") : (voucherDoPremioAtual(l) ? novaPartida() : mostraPremio()); };
 $("#b-again").onclick = () => novaPartida();
 
 /* ============ PRÊMIO E VOUCHER ============ */
