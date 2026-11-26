@@ -352,12 +352,12 @@ const GERADORES = {
     const w=pick(palavras), s=ri(1,5);
     const enc=w.split("").map(c=>String.fromCharCode((c.charCodeAt(0)-65+s)%26+65)).join("");
     return { tag:"Cadeado de letras", titulo:"A mensagem embaralhada",
-      intro:"Cada letra andou algumas casas no alfabeto. Descubra a palavra original.",
+      intro:"Cada letra da mensagem foi trocada por outra do alfabeto. Use a pista para descobrir a palavra.",
       corpo:`<div class="cipher">${enc.split("").map(c=>`<span>${c}</span>`).join("")}</div>
-             <div class="clue">Pista do cofre: <b>A vira ${String.fromCharCode(65+s)}</b></div>
+             <div class="clue">Pista do cofre: na mensagem, <b>${String.fromCharCode(65+s)}</b> quer dizer <b>A</b></div>
              <div class="alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>`,
       tipo:"texto", resposta:w, placeholder:"PALAVRA",
-      dicas:[`Volte <b>${s} casa${s>1?"s":""}</b> no alfabeto em cada letra.`, `A palavra começa com <b>${w[0]}</b> e termina com <b>${w[w.length-1]}</b>.`] };
+      dicas:[`Cada letra da mensagem volta <b>${s} casa${s>1?"s":""}</b> no alfabeto. Exemplo: <b>${enc[0]}</b> vira <b>${w[0]}</b>.`, `A palavra começa com <b>${w[0]}</b> e termina com <b>${w[w.length-1]}</b>.`] };
   },
 
   sequencia(){
