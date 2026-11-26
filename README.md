@@ -8,7 +8,7 @@ Enigma mobile em tela cheia para captar leads de WhatsApp. A pessoa se cadastra,
 - **Site:** dois arquivos, `index.html` e `admin.html` (HTML, CSS e JS, sem dependências). Funciona no GitHub Pages.
 - **Editar o visual:** altere `dev/template.html` ou `dev/admin_template.html` e rode `python3 dev/build.py` (embute o logo e gera os dois arquivos).
 - **Banco:** Supabase, schema `cofre60` (não exposto pela API). O site só acessa por funções RPC.
-- **SQL:** `supabase/001_cofre60.sql`, `002_premios_configuraveis.sql` e `003_sem_idade_alterar_telefone.sql` (já aplicados no projeto `edigkrrvaukjuvxfmiml`).
+- **SQL:** `supabase/001_cofre60.sql`, `002_premios_configuraveis.sql`, `003_sem_idade_alterar_telefone.sql` e `004_qr_dinamico.sql` (já aplicados no projeto `edigkrrvaukjuvxfmiml`).
 
 ## Configurar o prêmio
 
@@ -29,6 +29,19 @@ Abra `.../cofre-60/admin.html` e entre com a senha da equipe.
 3. Para usar um domínio do 60 (ex.: `cofre.60minutosescape.com`), coloque o domínio em Settings → Pages → Custom domain e crie um CNAME no DNS apontando para `<usuario>.github.io`.
 
 Links com origem rastreada: `.../?utm_source=instagram&utm_medium=stories&utm_campaign=cofre60`. Os parâmetros `utm_*` e `origem` são salvos no cadastro.
+
+## QR Code dinâmico
+
+O QR Code aponta para um endereço fixo, que **nunca muda**:
+
+`https://edigkrrvaukjuvxfmiml.supabase.co/functions/v1/qr/cofre60`
+
+Esse endereço (função `qr` do Supabase, em `supabase/functions/qr/index.ts`) lê o destino em `cofre60.qr_links` e redireciona. Quando o jogo for para o domínio próprio, troque só o destino em `admin.html` → **QR Code do jogo**. O QR impresso continua funcionando.
+
+- Cada leitura é contada (`cofre60.qr_leituras`) e o destino recebe `utm_source=qrcode&utm_campaign=cofre60`, então o cadastro registra que veio do QR.
+- Arquivos para impressão em `qr/`: `cofre60-qr-logo.png` (com o logo), `cofre60-qr.png` e `cofre60-qr.svg` (vetor para gráfica).
+- Para gerar um QR novo (ex.: um por unidade), crie a linha em `cofre60.qr_links` e rode `python3 dev/gerar_qr.py <slug>`.
+- O endereço fixo depende do projeto do Supabase. Não apague nem troque o projeto, ou os QR impressos param de funcionar.
 
 ## Fluxo
 

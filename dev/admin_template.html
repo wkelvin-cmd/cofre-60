@@ -68,6 +68,13 @@
   .toast.on{opacity:1;transform:translateX(-50%)}
   .login{max-width:380px;margin:12vh auto 0;text-align:center}
   .login img{width:76px;margin-bottom:10px}
+  .qrbox{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .qrbox .img{width:150px;height:150px;background:#fff;border-radius:12px;padding:8px;flex:0 0 auto}
+  .qrbox .img svg{width:100%;height:100%;display:block}
+  .qrbox .info{flex:1;min-width:240px}
+  .fixo{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:4px 0 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row .in{flex:1;min-width:200px}
   [hidden]{display:none!important}
   details summary{cursor:pointer;font-weight:800}
 </style>
@@ -110,6 +117,30 @@
         <button class="btn ghost sm" id="b-pausar">Fechar o cofre</button>
       </div>
       <p class="mut" style="margin:12px 0 0">Quem abrir o cofre ganha o prêmio que estiver no ar. Com o cofre fechado, a tela inicial avisa "Volte em breve" e ninguém joga.</p>
+    </div>
+
+    <div class="card" id="c-qr">
+      <h2>QR Code do jogo</h2>
+      <div class="qrbox">
+        <div class="img">__QR_SVG__</div>
+        <div class="info">
+          <div class="mut">Endereço fixo do QR (nunca muda):</div>
+          <div class="fixo" id="qr-fixo">https://edigkrrvaukjuvxfmiml.supabase.co/functions/v1/qr/cofre60</div>
+          <label class="f" for="qr-destino" style="margin-top:6px">Para onde o QR leva agora</label>
+          <div class="row">
+            <input class="in" id="qr-destino" type="url" inputmode="url" placeholder="https://...">
+            <button class="btn sm" id="b-qr-salvar">Salvar destino</button>
+          </div>
+          <div class="err" id="e-qr"></div>
+          <div class="nums" style="margin-top:2px"><span><b id="qr-leit">–</b> leituras</span><span><b id="qr-7d">–</b> nos últimos 7 dias</span><span><b id="qr-cad">–</b> cadastros pelo QR</span></div>
+          <div class="acts" style="margin-top:12px">
+            <a class="btn ghost sm" href="qr/cofre60-qr-logo.png" download style="text-decoration:none">Baixar PNG com logo</a>
+            <a class="btn ghost sm" href="qr/cofre60-qr.png" download style="text-decoration:none">Baixar PNG</a>
+            <a class="btn ghost sm" href="qr/cofre60-qr.svg" download style="text-decoration:none">Baixar SVG (gráfica)</a>
+          </div>
+          <p class="hint" style="margin-top:10px">Quando o jogo mudar de endereço (domínio próprio), troque só o destino aqui. O QR impresso continua funcionando.</p>
+        </div>
+      </div>
     </div>
 
     <div class="grid">
@@ -198,7 +229,8 @@ const $ = s => document.querySelector(s);
 const TIPOS = { desconto:"Desconto em missão", desconto_produto:"Desconto em produto", brinde:"Brinde", outro:"Outro" };
 const ERROS = { senha_incorreta:"Senha incorreta.", muitas_tentativas:"Muitas tentativas erradas. Espere 15 minutos.",
   titulo_curto:"O nome do prêmio precisa ter pelo menos 3 letras.", dados_invalidos:"Confira os campos: validade de 1 a 365 dias e textos dentro do limite.",
-  senha_curta:"A nova senha precisa ter pelo menos 8 caracteres." };
+  senha_curta:"A nova senha precisa ter pelo menos 8 caracteres.",
+  destino_invalido:"O destino precisa ser um endereço completo começando com https://", qr_inexistente:"QR Code não encontrado." };
 let SENHA = ""; let DADOS = null;
 try{ SENHA = sessionStorage.getItem("c60_adm") || ""; }catch(e){}
 
@@ -228,7 +260,22 @@ async function abrir(){
 }
 
 /* ---------- dados ---------- */
+async function carregarQR(){
+  try{
+    const r = await rpc("cofre60_admin_qr_listar", { p_senha:SENHA });
+    const q = (r.links||[]).find(x=>x.slug==="cofre60"); if(!q) return;
+    if(document.activeElement !== $("#qr-destino")) $("#qr-destino").value = q.destino;
+    $("#qr-leit").textContent = q.leituras; $("#qr-7d").textContent = q.leituras_7d; $("#qr-cad").textContent = q.cadastros;
+  }catch(e){ $("#e-qr").textContent = e.message; }
+}
+$("#b-qr-salvar").onclick = async () => {
+  $("#e-qr").textContent = ""; const b = $("#b-qr-salvar"); b.disabled = true;
+  try{ await rpc("cofre60_admin_qr_salvar", { p_senha:SENHA, p_slug:"cofre60", p_destino:$("#qr-destino").value.trim() }); await carregarQR(); toast("Destino do QR atualizado"); }
+  catch(err){ $("#e-qr").textContent = err.message; }
+  b.disabled = false;
+};
 async function carregar(){
+  carregarQR();
   DADOS = await rpc("cofre60_admin_listar", { p_senha:SENHA });
   const r = DADOS.resumo;
   $("#s-leads").textContent = r.leads; $("#s-ativos").textContent = r.leads_ativos;
