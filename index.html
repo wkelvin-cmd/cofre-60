@@ -162,7 +162,7 @@
   </section>
 
   <!-- 2. CADASTRO -->
-  <section class="screen" id="s-form">
+  <section class="screen" id="s-form" style="justify-content:center">
     <div class="tag">Antes de abrir o cofre</div>
     <h2>Quem é o aventureiro?</h2>
     <p class="mut">Leva 10 segundos. Seu celular pode preencher sozinho.</p>
@@ -180,8 +180,6 @@
       </div>
       <label class="chk" id="c-wa"><input type="checkbox" id="optin">
         <span><b>Quero receber no meu WhatsApp o meu prêmio e também novidades, ofertas e convites do 60 Minutos.</b> Para sair, é só responder SAIR a qualquer momento.</span></label>
-      <label class="chk" id="c-age"><input type="checkbox" id="age">
-        <span>Tenho <b>12 anos ou mais</b>. Se tenho menos, estou cadastrando o WhatsApp do meu responsável, com autorização dele.</span></label>
       <div class="err-msg" id="e-form"></div>
       <p class="mut" style="font-size:12.5px;margin:0"><b>Para jogar, é preciso aceitar receber mensagens no WhatsApp.</b> É por lá que o seu prêmio chega. Usamos seus dados só para isso. <a href="#" id="l-priv" target="_blank" rel="noopener">Política de privacidade</a>.</p>
       <button class="btn" type="submit" id="b-submit">Abrir o cofre</button>
@@ -195,9 +193,21 @@
       <div class="vault" aria-hidden="true">🎁</div>
       <h1 style="font-size:28px;margin-top:10px">Tem uma surpresa<br>dentro do cofre</h1>
       <p>Abra os 3 cadeados para descobrir o que é.</p>
-      <div class="stack" style="width:100%;margin-top:8px">
-        <div class="feat"><span class="ic">📲</span><div><b>A surpresa vai para o seu WhatsApp</b><span class="mut" id="prize-tel"></span></div></div>
-        <div class="feat"><span class="ic">🛎️</span><div><b>Mostre na recepção</b><span class="mut">Para resgatar, é só apresentar a mensagem na recepção da unidade.</span></div></div>
+      <div style="width:100%;margin-top:14px">
+        <p class="mut" style="margin:0">📲 A surpresa vai para este WhatsApp. Confira se está certo:</p>
+        <div id="tel-view">
+          <div class="telbig" id="prize-tel" style="margin:12px 0 4px"></div>
+          <button class="linkbtn" id="b-alt" type="button">Alterar número</button>
+        </div>
+        <form id="tel-edit" hidden style="margin-top:12px;text-align:left" novalidate>
+          <label class="f" for="tel3">WhatsApp com DDD</label>
+          <input class="in" id="tel3" size="1" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(61) 99999-9999" enterkeyhint="done">
+          <div class="err-msg" id="e-tel3"></div>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn small" type="submit" id="b-alt-save">Salvar número</button>
+            <button class="btn ghost small" type="button" id="b-alt-cancel">Cancelar</button>
+          </div>
+        </form>
       </div>
     </div>
     <button class="btn" id="b-go" style="margin-top:16px">Começar a missão</button>
@@ -291,7 +301,7 @@ const CONFIG = {
   cadeados: 3,
   penalidadeDica: 15,        // segundos
   textoConsentimento: "Quero receber no meu WhatsApp o meu prêmio e também novidades, ofertas e convites do 60 Minutos. Para sair, é só responder SAIR a qualquer momento.",
-  versaoConsentimento: "v3-2026-11",
+  versaoConsentimento: "v4-2026-11",
   reservaTexto: "60minutosescape.com/missoes"
 };
 
@@ -324,7 +334,7 @@ async function tentar(fn, args, vezes=3){
   throw ultimo;
 }
 function erroAmigavel(e){
-  const m = { consentimento_obrigatorio:"Para jogar, é preciso aceitar receber mensagens no WhatsApp.", idade_obrigatoria:"Confirme a caixa de idade para jogar.",
+  const m = { consentimento_obrigatorio:"Para jogar, é preciso aceitar receber mensagens no WhatsApp.", 
     telefone_invalido:"Confere o número: DDD + celular, como (61) 99999-9999.", limite_correcoes:"Você já corrigiu o número o máximo de vezes. Fale com a recepção da unidade.",
     sem_consentimento:"Esse número saiu da nossa lista do WhatsApp. Cadastre de novo para receber o prêmio.",
     sem_premio:"O cofre está fechado no momento. Volte em breve." };
@@ -532,22 +542,21 @@ function maskTel(d){ if(d.length>6) return `(${d.slice(0,2)}) ${d.slice(2, d.len
 function telValido(d){ return ((d.length===11 && d[2]==="9") || d.length===10) && +d.slice(0,2) >= 11; }
 function bindMask(input, errEl){ input.addEventListener("input", () => { input.value = maskTel(digits(input.value)); input.classList.remove("err"); errEl.textContent=""; }); }
 bindMask(tel, $("#e-tel"));
-["optin","age"].forEach(id=>$("#"+id).addEventListener("change",()=>{ $("#c-wa").classList.toggle("err",false); $("#c-age").classList.toggle("err",false); $("#e-form").textContent=""; }));
+$("#optin").addEventListener("change",()=>{ $("#c-wa").classList.toggle("err",false); $("#e-form").textContent=""; });
 $("#f").onsubmit = async e => {
   e.preventDefault();
   const fn=$("#fn"), ln=$("#ln"); let ok=true;
   [fn,ln].forEach(i=>{ const v=i.value.trim().length>=2; i.classList.toggle("err",!v); ok=ok&&v; });
   const d = digits(tel.value);
   if(!telValido(d)){ tel.classList.add("err"); $("#e-tel").textContent="Confere o número: DDD + celular, como (61) 99999-9999."; ok=false; }
-  const opt=$("#optin").checked, age=$("#age").checked;
-  $("#c-wa").classList.toggle("err",!opt); $("#c-age").classList.toggle("err",!age);
-  $("#e-form").textContent = !opt ? "Para jogar, é preciso aceitar receber mensagens no WhatsApp. É por lá que o seu voucher chega."
-    : !age ? "Confirme a caixa de idade para jogar." : "";
-  if(!ok||!opt||!age) return;
+  const opt=$("#optin").checked;
+  $("#c-wa").classList.toggle("err",!opt);
+  $("#e-form").textContent = !opt ? "Para jogar, é preciso aceitar receber mensagens no WhatsApp. É por lá que o seu prêmio chega." : "";
+  if(!ok||!opt) return;
   const btn = $("#b-submit"); carregando(btn, true, "Salvando...");
   const payload = { nome:fn.value.trim(), sobrenome:ln.value.trim(), telefone:"+55"+d,
     consentimento_whatsapp:true, texto_consentimento:CONFIG.textoConsentimento, versao_consentimento:CONFIG.versaoConsentimento,
-    declarou_12_ou_mais:true, origem:Object.assign({ pagina:location.href.split(/[?#]/)[0] }, utm), dispositivo:navigator.userAgent };
+    origem:Object.assign({ pagina:location.href.split(/[?#]/)[0] }, utm), dispositivo:navigator.userAgent };
   try{
     const id = await tentar("cofre60_cadastrar", { p: payload });
     store.set("c60_lead", { id, nome:payload.nome, telefone:payload.telefone });
@@ -585,9 +594,34 @@ $("#b-again").onclick = () => novaPartida();
 /* ============ PRÊMIO E VOUCHER ============ */
 function mostraPremio(){
   const lead = leadAtual();
-  $("#prize-tel").innerHTML = `Ele chega no número <b>${maskTel(lead.telefone.slice(3))}</b> assim que você abrir o cofre.`;
+  $("#prize-tel").textContent = maskTel(lead.telefone.slice(3));
+  editarTelefone(false);
   show("s-prize");
 }
+function editarTelefone(on){
+  $("#tel-view").hidden = on; $("#tel-edit").hidden = !on; $("#b-go").disabled = on;
+  $("#e-tel3").textContent = ""; $("#tel3").classList.remove("err");
+  if(on){ const lead = leadAtual(); $("#tel3").value = maskTel(lead.telefone.slice(3)); $("#tel3").focus(); $("#tel3").select(); }
+}
+bindMask($("#tel3"), $("#e-tel3"));
+$("#b-alt").onclick = () => editarTelefone(true);
+$("#b-alt-cancel").onclick = () => editarTelefone(false);
+$("#tel-edit").onsubmit = async e => {
+  e.preventDefault();
+  const lead = leadAtual(); if(!lead) return voltarAoCadastro();
+  const d = digits($("#tel3").value);
+  if(!telValido(d)){ $("#tel3").classList.add("err"); $("#e-tel3").textContent = "Confere o número: DDD + celular, como (61) 99999-9999."; shake($("#tel3")); return; }
+  const btn = $("#b-alt-save"); carregando(btn, true, "Salvando...");
+  try{
+    const id = await tentar("cofre60_alterar_telefone", { p_lead:lead.id, p_telefone:"+55"+d });
+    lead.id = id; lead.telefone = "+55"+d; delete lead.voucher; store.set("c60_lead", lead);
+    carregando(btn, false); mostraPremio();
+  }catch(err){
+    carregando(btn, false);
+    if(err.code === "lead_inexistente") return voltarAoCadastro();
+    $("#e-tel3").textContent = erroAmigavel(err);
+  }
+};
 $("#b-go").onclick = () => novaPartida();
 
 let editando = false;

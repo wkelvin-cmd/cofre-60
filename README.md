@@ -8,7 +8,7 @@ Enigma mobile em tela cheia para captar leads de WhatsApp. A pessoa se cadastra,
 - **Site:** dois arquivos, `index.html` e `admin.html` (HTML, CSS e JS, sem dependências). Funciona no GitHub Pages.
 - **Editar o visual:** altere `dev/template.html` ou `dev/admin_template.html` e rode `python3 dev/build.py` (embute o logo e gera os dois arquivos).
 - **Banco:** Supabase, schema `cofre60` (não exposto pela API). O site só acessa por funções RPC.
-- **SQL:** `supabase/001_cofre60.sql` e `supabase/002_premios_configuraveis.sql` (já aplicados no projeto `edigkrrvaukjuvxfmiml`).
+- **SQL:** `supabase/001_cofre60.sql`, `002_premios_configuraveis.sql` e `003_sem_idade_alterar_telefone.sql` (já aplicados no projeto `edigkrrvaukjuvxfmiml`).
 
 ## Configurar o prêmio
 
@@ -33,8 +33,8 @@ Links com origem rastreada: `.../?utm_source=instagram&utm_medium=stories&utm_ca
 ## Fluxo
 
 1. Abertura: "Cofre 60 · Abra os 3 cadeados e ganhe uma surpresa do 60 Minutos Escape Game" → **Quero jogar**
-2. Cadastro: nome, sobrenome, WhatsApp, aceite de WhatsApp (obrigatório) e confirmação de 12 anos ou mais (obrigatória). O servidor também recusa cadastro sem aceite.
-3. Tela "Tem uma surpresa dentro do cofre" (sem revelar o prêmio)
+2. Cadastro: nome, sobrenome, WhatsApp e aceite de WhatsApp (obrigatório). O servidor também recusa cadastro sem aceite.
+3. Tela "Tem uma surpresa dentro do cofre": a pessoa confere o número e pode tocar em **Alterar número** antes de jogar (`cofre60_alterar_telefone`)
 4. 3 cadeados sorteados (cifra, sequência, símbolos, código, direcional)
 5. Cofre aberto → o prêmio é revelado → botão único **Receber meu prêmio no WhatsApp**
 6. Confirmar ou corrigir o número
@@ -51,7 +51,7 @@ Links com origem rastreada: `.../?utm_source=instagram&utm_medium=stories&utm_ca
 | `cofre60.config` | Senha da tela de configuração (criptografada) e limite de correções de número |
 
 Regras garantidas pelo banco:
-- Cadastro só com aceite de WhatsApp e confirmação de idade.
+- Cadastro só com aceite de WhatsApp.
 - Voucher só depois de pelo menos uma partida registrada.
 - **1 voucher ativo por número em cada prêmio.** Se o número já ganhou o prêmio que está no ar, o mesmo código é devolvido.
 - Sem prêmio no ar, nenhum voucher é emitido.
@@ -60,7 +60,7 @@ Regras garantidas pelo banco:
 
 ### Funções
 
-Públicas (chave publishable, usadas pelo site): `cofre60_premio_atual`, `cofre60_cadastrar`, `cofre60_partida`, `cofre60_emitir_voucher`, `cofre60_reenviar_voucher`, `cofre60_numero_errado`.
+Públicas (chave publishable, usadas pelo site): `cofre60_premio_atual`, `cofre60_cadastrar`, `cofre60_alterar_telefone`, `cofre60_partida`, `cofre60_emitir_voucher`, `cofre60_reenviar_voucher`, `cofre60_numero_errado`.
 
 Tela de configuração (exigem a senha da equipe): `cofre60_admin_entrar`, `cofre60_admin_listar`, `cofre60_admin_salvar_premio`, `cofre60_admin_ativar_premio`, `cofre60_admin_trocar_senha`.
 
@@ -102,5 +102,5 @@ Bora escolher a missão? 👉 60minutosescape.com/missoes
 
 - Link da política de privacidade (`CONFIG.politicaUrl` no `index.html`).
 - Regras, validade e unidades de cada prêmio aprovadas pela gestão.
-- Validação jurídica do texto de consentimento e da confirmação de idade.
+- Validação jurídica do texto de consentimento.
 - Recepção treinada para conferir e dar baixa no código.
